@@ -1,11 +1,11 @@
 # Convert text to speech
 
-Send JSON to `POST /convert/tts`. Only `text` is required. The response is a WAV attachment.
+Send JSON to `POST /convert/tts`. With the default settings in `v1.1.0`, only `text` is required. The response is a WAV attachment.
 
 ```sh
 curl --fail http://localhost:8888/convert/tts \
   -H 'Content-Type: application/json' \
-  -d '{"text":"Put input here"}' \
+  -d '{"text":"Hello, how are you?"}' \
   --output example.wav
 ```
 
@@ -23,7 +23,7 @@ This example uses a British English voice at half speed.
 ```sh
 curl --fail http://localhost:8888/convert/tts \
   -H 'Content-Type: application/json' \
-  -d '{"text":"Put input here","speed":"0.5","language":"EN","speaker_id":"EN-BR"}' \
+  -d '{"text":"Hello, how are you?","speed":"0.5","language":"EN","speaker_id":"EN-BR"}' \
   --output example.wav
 ```
 
@@ -38,9 +38,7 @@ curl --fail http://localhost:8888/convert/tts \
 | Japanese | `JP` | `JP` |
 | Korean | `KR` | `KR` |
 
-Each non-English model has one voice. On `v1.0.2`, send both fields when switching languages, for example `{"text":"Bonjour !","language":"FR","speaker_id":"FR"}`.
-
-In the source build, omit `speaker_id` to use your configured voice when the model supports it. Otherwise the server picks the selected language's default voice. With an English server default, this request speaks Japanese.
+Each non-English model has one voice. In `v1.1.0`, omit `speaker_id` to use your configured voice when the model supports it. Otherwise the server picks the selected language's default voice. This request uses the Japanese voice even if the server defaults to English.
 
 ```sh
 curl --fail http://localhost:8888/convert/tts \
@@ -50,9 +48,11 @@ curl --fail http://localhost:8888/convert/tts \
   --output greeting.wav
 ```
 
+On `v1.0.2`, send both fields when switching languages, for example `{"text":"Bonjour !","language":"FR","speaker_id":"FR"}`.
+
 ## Responses
 
-- **200** returns WAV audio. The default content type remains `audio/mpeg` for existing clients. Send `Accept: audio/wav` to request the WAV content type on a source build.
-- **422** indicates invalid input. For an incompatible speaker, the source build lists the valid voices in `detail`.
+- **200** returns WAV audio. The default content type remains `audio/mpeg` for existing clients. In `v1.1.0`, send `Accept: audio/wav` to request the WAV content type.
+- **422** indicates invalid input. For an incompatible speaker, `v1.1.0` lists the valid voices in `detail`.
 
 The [interactive documentation](http://localhost:8888/docs) is available while the server is running.
