@@ -7,34 +7,21 @@
 </p>
 
 <p align="center">
-  <a href="./docs/install.md">Install</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="./docs/install.md">Advanced setup</a> ·
   <a href="./docs/api.md">API</a> ·
   <a href="./docs/api.md#languages-and-speakers">Languages and speakers</a>
 </p>
 
-> [!NOTE]
-> Docker Hub's <code>v1.0.2</code> requires all three environment variables below. Build from source for automatic speaker selection and the new defaults.
+## Quick Start
 
-The server runs [MeloTTS](https://github.com/myshell-ai/MeloTTS) on your machine. Send it text and save the response as a WAV file. The first request downloads the models it needs.
-
-## What you get
-
-- **Six languages.** English, Spanish, French, Chinese, Japanese and Korean.
-- **Five English voices.** Choose an accent and adjust playback speed per request.
-- **CPU and GPU support.** Use the same image on a CPU or pass `--gpus=all` to use an NVIDIA GPU.
-- **Interactive API docs.** Try a request at [localhost:8888/docs](http://localhost:8888/docs).
-
-## Install
-
-Start the server with [Docker](https://docs.docker.com/get-started/get-docker/).
+Run [MeloTTS](https://github.com/myshell-ai/MeloTTS) locally with [Docker](https://docs.docker.com/get-started/get-docker/).
 
 ```sh
-docker run --name melotts-server -p 127.0.0.1:8888:8080 \
-  -e DEFAULT_SPEED=1 -e DEFAULT_LANGUAGE=EN -e DEFAULT_SPEAKER_ID=EN-Default \
-  timhagel/melotts-api-server
+docker run --name melotts-server -p 127.0.0.1:8888:8080 timhagel/melotts-api-server:latest
 ```
 
-In another terminal, use the default English voice to save a greeting as `example.wav`.
+In another terminal, save an English greeting as `example.wav`. The first request can take a few minutes while the models download.
 
 ```sh
 curl --fail http://localhost:8888/convert/tts \
@@ -43,12 +30,20 @@ curl --fail http://localhost:8888/convert/tts \
   --output example.wav
 ```
 
-[Install](./docs/install.md) covers Docker Compose, GPU support, model storage and building from source.
+> [!NOTE]
+> The Quick Start stores models inside the container. See [Advanced setup](./docs/install.md) to keep downloads across container replacements, use Docker Compose or enable an NVIDIA GPU.
+
+## What you get
+
+- **Six languages.** Choose English, Spanish, French, Chinese, Japanese or Korean. Omit `speaker_id` and the server picks a compatible voice.
+- **Five English voices.** Choose an accent and adjust playback speed per request.
+- **CPU and GPU support.** Use the same image on a CPU or an NVIDIA GPU.
+- **Automatic memory release.** The server unloads the model after 15 minutes of inactivity. [Configure the timeout](./docs/install.md#configuration) with `MODEL_IDLE_TIMEOUT`.
+- **Interactive API docs.** Try a request at [localhost:8888/docs](http://localhost:8888/docs).
 
 ## Documentation
 
-- [Install and configure the server](./docs/install.md)
-- [Test an upgrade alongside v1.0.2](./docs/install.md#try-an-upgrade-alongside-v102)
+- [Upgrade from v1.0.2](./docs/install.md#try-an-upgrade-alongside-v102)
 - [Convert text to speech](./docs/api.md)
 - [Languages and speakers](./docs/api.md#languages-and-speakers)
 - [Run the tests](./docs/development.md)
