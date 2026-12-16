@@ -1,0 +1,39 @@
+# HTTP API
+fastapi>=0.120,<1
+pydantic>=2.11,<3
+python-dotenv>=1.1
+uvicorn>=0.35
+
+# Inference imports in the pinned MeloTTS source. The UI and training tools
+# aren't served. Docker selects the CPU or CUDA wheels for PyTorch.
+anyascii
+cn2an
+filelock>=4.3
+fugashi
+g2p-en
+g2pkk
+gruut[es,fr]>=2.4
+huggingface-hub
+inflect
+jamo
+jieba
+librosa>=0.11
+mecab-python3>=1.0.9
+nltk>=3.9.2
+num2words
+numba
+numpy<2
+pykakasi
+pypinyin
+# g2pkk otherwise attempts a pip install during the first Korean request.
+python-mecab-ko
+scipy
+setuptools>=84.1
+soundfile
+tqdm
+transformers>=5.10,<6
+unidic-lite
+
+# Keep the CUDA 12.6 build for Pascal GPUs. TorchAudio 2.11 supports newer torch.
+torch==2.14.1
+torchaudio==2.11.0
