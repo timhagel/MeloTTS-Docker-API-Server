@@ -38,13 +38,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build --build-arg TORCH_BACKEND=cpu -t melotts-test .
-      - name: Check startup without environment variables
+      - name: Build CPU image
+        # Shared runners can hit Docker Hub authentication limits before the build starts.
         run: |
-          docker run -d --name server -p 127.0.0.1:8888:8080 melotts-test
-          curl --fail --retry 10 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8888/health
+          docker build --build-arg TORCH_BACKEND=cpu \
+            --build-arg BUILDKIT_SYNTAX=mirror.gcr.io/docker/dockerfile:1 \
+            --build-context python:3.11-slim-bookworm=docker-image://mirror.gcr.io/library/python:3.11-slim-bookworm \
+            -t melotts-test .
+      - name: Start without environment variables
+        id: start
+        run: docker run -d --name server -p 127.0.0.1:8888:8080 melotts-test
+      - name: Check server health
+        run: curl --fail --retry 10 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8888/health
       - name: Synthesize all six languages
         if: github.event_name == 'workflow_dispatch'
         run: python3 tests/smoke.py http://localhost:8888
-      - if: failure()
+      - if: failure() && steps.start.outcome == 'success'
         run: docker logs server
