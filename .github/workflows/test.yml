@@ -1,0 +1,50 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -c requirements.txt fastapi pydantic python-dotenv uvicorn -r requirements-test.txt
+      - run: python -m pytest -q
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install uv==0.10.12 pip-audit==2.10.1
+      - name: Audit runtime packages including CUDA dependencies
+        run: |
+          uv pip compile requirements.txt --torch-backend cu126 --no-annotate --no-header \
+            | sed 's/+cu126$//' > "$RUNNER_TEMP/cuda.txt"
+          pip-audit -r "$RUNNER_TEMP/cuda.txt" --no-deps --disable-pip
+        shell: bash
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --build-arg TORCH_BACKEND=cpu -t melotts-test .
+      - name: Check startup without environment variables
+        run: |
+          docker run -d --name server -p 127.0.0.1:8888:8080 melotts-test
+          curl --fail --retry 10 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8888/health
+      - name: Synthesize all six languages
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 tests/smoke.py http://localhost:8888
+      - if: failure()
+        run: docker logs server
